@@ -1,151 +1,88 @@
-# Horizon Gym Management System
+# Horizon Gym Management System (Flutter + Dart Backend)
 
-A modern gym management system built with Next.js, TypeScript, and Tailwind CSS, using Supabase as the online database.
+Complete mobile-first app with Flutter frontend and a Dart backend.
 
 ## Features
 
-- 🏠 Landing page with gym information
-- 🔐 Admin authentication
-- 👥 Member management (Add, View, Edit, Delete, Renew)
-- 📊 Analytics dashboard with charts
-- 📦 Package management
-- 📧 Email notifications and reminders
-- 🌙 Dark mode support
-
-## Tech Stack
-
-- **Framework**: Next.js 14
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Database**: Supabase (PostgreSQL)
-- **Charts**: Recharts
-- **Authentication**: JWT
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ installed
-- A Supabase account (free tier available)
-
-### Setup Instructions
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd Horizon-Gym-Management-System
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up Supabase**
-   - Create a new project at [supabase.com](https://supabase.com)
-   - Run the SQL schema from `supabase/schema.sql` in your Supabase SQL editor
-   - Get your project URL and API keys from Settings > API
-
-4. **Configure environment variables**
-   ```bash
-   cp .env.local.example .env.local
-   ```
-   Then edit `.env.local` with your Supabase credentials:
-   ```
-   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-   JWT_SECRET=your_jwt_secret
-   ```
-
-5. **Set up the database**
-   - Go to your Supabase project dashboard
-   - Navigate to SQL Editor
-   - Run the SQL from `supabase/schema.sql` to create tables
-
-6. **Set up admin user**
-   ```bash
-   node scripts/setup-admin.js
-   ```
-   This will create an admin user with:
-   - Username: `admin`
-   - Password: `admin`
-   
-   ⚠️ **Important**: Change these credentials in production!
-
-7. **Run the development server**
-   ```bash
-   npm run dev
-   ```
-
-8. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
-
-## Database Setup
-
-The database schema is provided in `supabase/schema.sql`. This includes:
-
-- `member_details` - Stores member information
-- `package_details` - Stores membership packages
-- `admin_users` - Stores admin credentials
-
-Run this SQL in your Supabase SQL editor to create the tables.
+- Secure admin auth (JWT)
+- Members: paginated list, count, detail, add, renew, delete
+- Packages: list, edit
+- Attendance: check-in/check-out + daily records
+- Retention cohorts + reminder history
+- Payment ledger + collection summary
+- Dashboard analytics with active/expired snapshots
+- Search/filter/sort for members and packages
+- Reminder + manual mobile local notifications
 
 ## Project Structure
 
-```
-├── app/                    # Next.js app directory
-│   ├── api/               # API routes
-│   ├── dashboard/         # Dashboard pages
-│   ├── login/             # Login page
-│   └── page.tsx           # Landing page
-├── components/            # React components
-├── lib/                   # Utility functions
-│   ├── supabase.ts       # Supabase client
-│   └── auth.ts           # Authentication utilities
-├── types/                 # TypeScript types
-└── public/               # Static assets (move assets/ folder here)
-```
+- `lib/` Flutter app
+- `server/` Dart backend API
+- `server/db/migrations/` SQL schema
+- `server/db/seeds/` SQL seed data
 
-**Note**: Move your `assets/` folder to `public/assets/` so images are accessible. The application expects images at paths like `/assets/img/landingpage/logo-nav.png`.
+## Prerequisites
 
-## Default Login Credentials
+- Flutter SDK
+- Dart SDK (comes with Flutter)
+- PostgreSQL 14+
 
-- Username: `admin`
-- Password: `admin`
+## 1) Setup Database
 
-**⚠️ Important**: Change these credentials in production!
+Create a database (example: `horizon_gym`) and run:
 
-## Features Overview
+- `server/db/migrations/001_init.sql`
+- `server/db/migrations/002_operations_retention_revenue.sql`
+- `server/db/seeds/001_seed.sql`
+- `server/db/seeds/002_staff_seed.sql`
 
-### Member Management
-- Add new members with image upload
-- View member details
-- Renew memberships
-- Delete members
+Default seeded admin:
 
-### Analytics
-- Total member count
-- Package distribution charts
-- Membership expiry analytics
+- username: `admin`
+- password: `admin123`
 
-### Package Management
-- View all packages
-- Edit package details (name, price, duration)
+## 2) Setup Backend
 
-### Email & Reminders
-- Send emails to all members
-- Send renewal reminders to expiring members
+1. Copy `server/.env.example` to `server/.env`
+2. Fill DB credentials and JWT secret
+3. Start server:
+   - `cd server`
+   - `dart pub get`
+   - `dart run bin/server.dart`
 
-## Deployment
+API runs on `http://localhost:8080` by default.
 
-This project can be deployed on:
-- Vercel (recommended for Next.js)
-- Netlify
-- Any Node.js hosting platform
+## 3) Setup Flutter App
 
-Make sure to set your environment variables in your hosting platform's dashboard.
+From repo root:
 
-## License
+- `flutter pub get`
+- `flutter run --dart-define=API_BASE_URL=http://localhost:8080`
 
-Copyright © 2024 All rights reserved
+## Validation Commands
+
+Frontend:
+
+- `flutter analyze`
+- `flutter test`
+
+Backend:
+
+- `cd server`
+- `dart analyze`
+- `dart test`
+
+## Environment Strategy
+
+- `dev`: local DB + local API (`API_BASE_URL=http://localhost:8080`)
+- `stage`: shared staging DB + staging API URL
+- `prod`: production DB + production API URL with strong JWT secret and credential rotation
+
+## Deployment Playbook (baseline)
+
+1. Merge to `main` triggers CI in `.github/workflows/ci.yml`
+2. Apply DB migrations in order (`001`, then `002`)
+3. Apply seed scripts only where needed (avoid default credentials in production)
+4. Deploy backend service
+5. Deploy Flutter app builds with correct environment `API_BASE_URL`
+6. Monitor structured backend logs and app crash signals
